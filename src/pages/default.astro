@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <meta name="viewport" content="width=device-width" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Ubuntu Budgie Welcome — Themes &amp; Layouts</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -39,18 +39,22 @@
       --radius-lg:     14px;
       --radius-win:    14px;
       --font:          'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --pad:           clamp(14px, 3vw, 28px);   /* fluid horizontal padding */
     }
 
     html, body {
-      height: 100%; overflow: hidden;
+      width: 100%; height: 100%; overflow: hidden;
       background: var(--bg); font-family: var(--font);
-      display: flex; align-items: stretch; justify-content: stretch;
-      padding: 0;
+      -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
     }
+    /* body is a plain flex wrapper so .window always matches the viewport.
+       (html used to be a flex container too, which let body shrink-wrap its
+       content and stop following the window size.) */
+    body { display: flex; }
 
     /* ── Window ── */
     .window {
-      width: 100%; height: 100%;
+      width: 100%; height: 100%; min-width: 0; min-height: 0;
       background: var(--win-bg); border-radius: 0;
       box-shadow: none; overflow: hidden;
       display: flex; flex-direction: column;
@@ -63,7 +67,7 @@
 
     /* ── Back button (lives in the tab bar) ── */
     .back-btn {
-      align-self: center; margin-right: 8px;
+      align-self: center; margin-right: 8px; flex-shrink: 0;
       display: flex; align-items: center; gap: 5px;
       background: none; border: none; cursor: pointer;
       color: var(--accent); font-family: var(--font);
@@ -76,10 +80,13 @@
 
     /* ── Tab bar ── */
     .tab-bar {
-      display: flex; gap: 2px; padding: 0 20px;
+      display: flex; gap: 2px; padding: 0 var(--pad);
       background: var(--bar-bg); border-bottom: 1px solid var(--bar-border);
       flex-shrink: 0;
+      overflow-x: auto; overflow-y: hidden;      /* tabs scroll sideways instead of overflowing */
+      scrollbar-width: none;
     }
+    .tab-bar::-webkit-scrollbar { display: none; }
     .tab-btn {
       display: flex; align-items: center; gap: 7px;
       padding: 10px 16px;
@@ -88,7 +95,7 @@
       background: none; border: none;
       border-bottom: 2px solid transparent;
       transition: color .15s, border-color .15s;
-      position: relative; top: 1px; white-space: nowrap;
+      position: relative; top: 1px; white-space: nowrap; flex-shrink: 0;
     }
     .tab-btn:hover { color: var(--text-secondary); }
     .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
@@ -99,7 +106,7 @@
 
     /* ── Scroll body ── */
     .scroll-body {
-      flex: 1; overflow-y: auto; min-height: 0;
+      flex: 1; overflow-y: auto; overflow-x: hidden; min-height: 0;
     }
     .scroll-body::-webkit-scrollbar { width: 6px; }
     .scroll-body::-webkit-scrollbar-track { background: transparent; }
@@ -107,14 +114,17 @@
     .scroll-body::-webkit-scrollbar-thumb:hover { background: #aaa; }
 
     /* ── Page header ── */
-    .page-header { padding: 20px 24px 14px; border-bottom: 1px solid var(--card-border); }
+    .page-header { padding: 20px var(--pad) 14px; border-bottom: 1px solid var(--card-border); }
     .page-header h2 { font-size: 17px; font-weight: 600; color: var(--text-primary); letter-spacing: -.01em; margin-bottom: 3px; }
     .page-header p  { font-size: 12.5px; color: var(--text-secondary); line-height: 1.55; }
 
     /* ── Cards grid ── */
     .cards-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
-      padding: 18px 24px 220px;
+      display: grid;
+      /* As many columns as fit; each at least ~230px, never wider than the window */
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+      gap: clamp(10px, 1.5vw, 16px);
+      padding: 18px var(--pad) 220px;
       overflow: visible;
     }
 
@@ -122,7 +132,7 @@
     .item-card {
       background: #fafafa; border: 1px solid var(--card-border);
       border-radius: var(--radius-lg); overflow: visible;
-      display: flex; flex-direction: column;
+      display: flex; flex-direction: column; min-width: 0;
       transition: box-shadow .14s, transform .12s;
       animation: fadeUp .24s ease both;
     }
@@ -130,7 +140,8 @@
 
     /* thumbnail — clip here, not on the whole card */
     .card-thumb {
-      height: 120px; overflow: hidden; background: #e8e8e8; flex-shrink: 0;
+      aspect-ratio: 16 / 9; max-height: 200px;   /* scales with card width instead of a fixed 120px */
+      overflow: hidden; background: #e8e8e8; flex-shrink: 0;
       border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     }
     .card-thumb img {
@@ -187,7 +198,7 @@
     .theme-menu {
       display: none; position: absolute;
       top: calc(100% + 4px); left: 0; z-index: 200;
-      min-width: 190px;
+      min-width: 190px; max-width: calc(100vw - 2 * var(--pad));
       background: var(--win-bg);
       border: 1px solid var(--card-border);
       border-radius: var(--radius-md);
@@ -222,7 +233,7 @@
     }
 
     /* ── Restore Panels section ── */
-    .restore-section { padding: 24px; }
+    .restore-section { padding: clamp(14px, 3vw, 24px); }
     .restore-card {
       background: #fafafa; border: 1px solid var(--card-border);
       border-radius: var(--radius-lg); padding: 20px 22px;
@@ -240,7 +251,8 @@
     /* ── Win Footer ── */
     .win-footer {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 9px 24px; border-top: 1px solid var(--card-border);
+      flex-wrap: wrap; gap: 6px 12px;
+      padding: 9px var(--pad); border-top: 1px solid var(--card-border);
       background: var(--bar-bg); flex-shrink: 0;
     }
     .discourse-link {
@@ -258,6 +270,22 @@
     }
     .social-link:hover { background: var(--hover-bg); color: var(--text-primary); }
     .social-link svg { width: 14px; height: 14px; }
+
+    /* ═════════ Responsive ═════════ */
+    @media (max-width: 640px) {
+      .tab-btn { padding: 10px 12px; }
+      .page-header h2 { font-size: 16px; }
+    }
+    @media (max-width: 480px) {
+      .tab-btn > svg { display: none; }          /* labels only on tiny windows */
+      .restore-card { padding: 16px; }
+    }
+    /* Short windows: tighter chrome, less dead space under the grid */
+    @media (max-height: 560px) {
+      .page-header { padding-top: 12px; padding-bottom: 10px; }
+      .tab-btn { padding-top: 7px; padding-bottom: 7px; }
+      .cards-grid { padding-bottom: 180px; }
+    }
   </style>
 </head>
 <body>

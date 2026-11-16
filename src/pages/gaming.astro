@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <meta name="viewport" content="width=device-width" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Ubuntu Budgie Welcome — Gaming</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,6 +14,7 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
+      --pad: clamp(14px, 3vw, 28px);   /* fluid horizontal padding */
       --bg:            #e8e8e8;
       --win-bg:        #ffffff;
       --bar-bg:        #f5f5f5;
@@ -48,21 +49,19 @@
     }
 
     html, body {
-      height: 100%; overflow: hidden;
-      background: var(--bg);
-      font-family: var(--font-ui);
-      display: flex; align-items: center; justify-content: center;
-      padding: 24px;
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); font-family: var(--font-ui);
+      -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
     }
+    /* body is a plain flex wrapper so .window always matches the viewport */
+    body { display: flex; }
 
     /* ── Window ── */
     .window {
-      width: 920px; max-width: 100%;
-      height: calc(100vh - 48px);
-      max-height: 700px; min-height: 500px;
+      width: 100%; height: 100%; min-width: 0; min-height: 0;
       background: var(--win-bg);
-      border-radius: var(--radius-win);
-      box-shadow: var(--shadow-win);
+      border-radius: 0;
+      box-shadow: none;
       overflow: hidden; display: flex; flex-direction: column;
       animation: fadeUp .3s ease both;
     }
@@ -104,7 +103,7 @@
 
     /* ── Tab bar ── */
     .tab-bar {
-      display: flex; gap: 2px; padding: 0 20px;
+      display: flex; gap: 2px; padding: 0 var(--pad);
       background: var(--bar-bg);
       border-bottom: 1px solid var(--bar-border);
       flex-shrink: 0;
@@ -134,7 +133,7 @@
     .body-scroll::-webkit-scrollbar-thumb:hover { background: #aaa; }
 
     /* ── Tab pages ── */
-    .tab-page { display: none; padding: 24px 24px 28px; }
+    .tab-page { display: none; padding: 24px var(--pad) 28px; }
     .tab-page.active { display: block; animation: fadeUp .2s ease both; }
 
     /* ── Section header ── */
@@ -302,7 +301,8 @@
     /* ── Footer ── */
     .win-footer {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 9px 22px; border-top: 1px solid var(--bar-border);
+      flex-wrap: wrap; gap: 6px 12px;
+      padding: 9px var(--pad); border-top: 1px solid var(--bar-border);
       background: var(--bar-bg); flex-shrink: 0;
     }
     .discourse-link {
@@ -320,6 +320,23 @@
     }
     .social-link:hover { background: #ebebeb; color: var(--text-primary); }
     .social-link svg { width: 13px; height: 13px; }
+
+    /* ═════════ Responsive ═════════ */
+    @media (max-width: 520px) { .titlebar-label { display: none; } }   /* avoid overlap with Back button */
+    @media (max-height: 520px) { .titlebar { height: 38px; } }
+
+    /* tab bar scrolls sideways instead of overflowing */
+    .tab-bar { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+    .tab-bar::-webkit-scrollbar { display: none; }
+    .tab-btn { flex-shrink: 0; }
+    @media (max-width: 760px) {
+      .game-grid { grid-template-columns: repeat(2, 1fr); }
+      .tool-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) { .client-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 460px) {
+      .game-grid, .tool-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>

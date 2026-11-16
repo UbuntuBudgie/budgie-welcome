@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <meta name="viewport" content="width=device-width" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Ubuntu Budgie Welcome</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -31,18 +31,22 @@
       --radius-md:     10px;
       --radius-win:    14px;
       --font:          'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --pad:           clamp(14px, 3vw, 28px);   /* fluid horizontal padding */
     }
 
     html, body {
-      height: 100%; overflow: hidden;
+      width: 100%; height: 100%; overflow: hidden;
       background: var(--bg); font-family: var(--font);
-      display: flex; align-items: stretch; justify-content: stretch;
-      padding: 0;
+      -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
     }
+    /* body is a plain flex wrapper so .window always matches the viewport.
+       (html used to be a flex container too, which let body shrink-wrap its
+       content and stop following the window size.) */
+    body { display: flex; }
 
     /* ── Window ── */
     .window {
-      width: 100%; height: 100%;
+      width: 100%; height: 100%; min-width: 0; min-height: 0;
       background: var(--win-bg); border-radius: 0;
       box-shadow: none; overflow: hidden;
       display: flex; flex-direction: column;
@@ -59,20 +63,22 @@
     /* ── Hero ── */
     .hero {
       display: flex; flex-direction: column; align-items: center;
-      padding: 28px 32px 18px; border-bottom: 1px solid var(--card-border); flex-shrink: 0;
+      padding: clamp(14px, 3.5vh, 28px) var(--pad) clamp(10px, 2vh, 18px);
+      border-bottom: 1px solid var(--card-border); flex-shrink: 0;
     }
     .hero-wordmark { height: 26px; margin-bottom: 8px; }
     .hero-subtitle { font-size: 13px; color: var(--text-secondary); text-align: center; margin-bottom: 16px; }
     .bird-wrap {
-      width: 80px; height: 80px;
+      width: clamp(56px, 12vh, 80px); height: clamp(56px, 12vh, 80px);
       background: linear-gradient(135deg, #e8f0ff 0%, #f0e8ff 100%);
       border-radius: 20px; display: flex; align-items: center; justify-content: center;
       box-shadow: var(--shadow-sm), 0 0 0 1px rgba(0,0,0,.05);
     }
-    .bird-wrap img { width: 64px; height: 64px; object-fit: contain; }
+    .bird-wrap img { width: 80%; height: 80%; object-fit: contain; }
 
     /* ── Scroll body ── */
-    .scroll-body { flex: 1; overflow-y: auto; min-height: 0; padding: 20px 28px 16px; }
+    .scroll-body { flex: 1; overflow-y: auto; overflow-x: hidden; min-height: 0;
+                   padding: clamp(12px, 2.5vh, 20px) var(--pad) 16px; }
     .scroll-body::-webkit-scrollbar { width: 6px; }
     .scroll-body::-webkit-scrollbar-track { background: transparent; }
     .scroll-body::-webkit-scrollbar-thumb { background: #d4d4d4; border-radius: 3px; }
@@ -84,13 +90,13 @@
     }
 
     /* ── Cards — 4 columns ── */
-    .cards-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .cards-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(8px, 1.2vw, 14px); }
 
     .card {
       background: #fafafa; border: 1px solid var(--card-border);
       border-radius: var(--radius-md); padding: 14px 14px 12px;
       display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
-      cursor: pointer; text-decoration: none; color: var(--text-primary);
+      min-width: 0; cursor: pointer; text-decoration: none; color: var(--text-primary);
       transition: background .12s, box-shadow .12s, transform .12s;
       box-shadow: var(--shadow-sm);
       animation: fadeUp .28s ease both;
@@ -126,7 +132,7 @@
     /* ── Actions ── */
     .actions-bar {
       display: flex; align-items: center; justify-content: center;
-      gap: 10px; padding: 12px 28px 14px;
+      flex-wrap: wrap; gap: 10px; padding: 12px var(--pad) 14px;
       border-top: 1px solid var(--card-border); flex-shrink: 0;
     }
     .btn-primary {
@@ -183,7 +189,7 @@
     .dropdown-menu {
       display: none; position: absolute;
       bottom: calc(100% + 6px); left: 0;
-      min-width: 200px;
+      min-width: 200px; max-width: calc(100vw - 2 * var(--pad));
       background: var(--win-bg);
       border: 1px solid var(--card-border);
       border-radius: var(--radius-md);
@@ -218,7 +224,8 @@
     /* ── Footer ── */
     .win-footer {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 9px 24px; border-top: 1px solid var(--card-border);
+      flex-wrap: wrap; gap: 6px 12px;
+      padding: 9px var(--pad); border-top: 1px solid var(--card-border);
       background: var(--bar-bg); flex-shrink: 0;
     }
     .discourse-link {
@@ -236,6 +243,30 @@
     }
     .social-link:hover { background: var(--hover-bg); color: var(--text-primary); }
     .social-link svg { width: 14px; height: 14px; }
+
+    /* ═════════ Responsive ═════════ */
+
+    /* Narrow windows: 4 → 2 columns (8 cards stay balanced) */
+    @media (max-width: 760px) {
+      .cards-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    /* Very narrow: single column, stack the action buttons */
+    @media (max-width: 340px) {
+      .cards-grid { grid-template-columns: 1fr; }
+      .actions-bar > *, .dropdown-wrap { width: 100%; }
+      .btn-dropdown { width: 100%; }
+      .btn-dropdown-main { flex: 1; justify-content: center; }
+      .btn-secondary { justify-content: center; }
+    }
+    /* Short windows: reclaim vertical space for the cards */
+    @media (max-height: 560px) {
+      .bird-wrap { display: none; }
+      .hero-subtitle { margin-bottom: 0; }
+      .hero-wordmark { height: 22px; margin-bottom: 4px; }
+    }
+    @media (max-height: 400px) {
+      .hero-subtitle { display: none; }
+    }
   </style>
 </head>
 <body>

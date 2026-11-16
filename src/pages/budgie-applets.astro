@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <meta name="viewport" content="width=device-width" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Ubuntu Budgie Welcome — Budgie Desktop Extras</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,6 +14,7 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
+      --pad: clamp(14px, 3vw, 28px);   /* fluid horizontal padding */
       --bg:            #e8e8e8;
       --win-bg:        #ffffff;
       --bar-bg:        #f5f5f5;
@@ -40,19 +41,18 @@
     }
 
     html, body {
-      height: 100%; overflow: hidden;
+      width: 100%; height: 100%; overflow: hidden;
       background: var(--bg); font-family: var(--font);
-      display: flex; align-items: center; justify-content: center;
-      padding: 24px;
+      -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
     }
+    /* body is a plain flex wrapper so .window always matches the viewport */
+    body { display: flex; }
 
     /* ── Window ── */
     .window {
-      width: 900px; max-width: 100%;
-      height: calc(100vh - 48px);
-      max-height: 700px; min-height: 480px;
-      background: var(--win-bg); border-radius: var(--radius-win);
-      box-shadow: var(--shadow-win); overflow: hidden;
+      width: 100%; height: 100%; min-width: 0; min-height: 0;
+      background: var(--win-bg); border-radius: 0;
+      box-shadow: none; overflow: hidden;
       display: flex; flex-direction: column;
       animation: fadeUp .3s ease both;
     }
@@ -127,7 +127,7 @@
     /* ── Scroll grid ── */
     .scroll-body {
       flex: 1; overflow-y: auto; min-height: 0;
-      padding: 16px 20px 20px;
+      padding: 16px var(--pad) 20px;
     }
     .scroll-body::-webkit-scrollbar { width: 6px; }
     .scroll-body::-webkit-scrollbar-track { background: transparent; }
@@ -222,7 +222,8 @@
     /* ── Win Footer ── */
     .win-footer {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 9px 24px; border-top: 1px solid var(--card-border);
+      flex-wrap: wrap; gap: 6px 12px;
+      padding: 9px var(--pad); border-top: 1px solid var(--card-border);
       background: var(--bar-bg); flex-shrink: 0;
     }
     .discourse-link {
@@ -240,6 +241,13 @@
     }
     .social-link:hover { background: var(--hover-bg); color: var(--text-primary); }
     .social-link svg { width: 14px; height: 14px; }
+
+    /* ═════════ Responsive ═════════ */
+    @media (max-width: 520px) { .titlebar-label { display: none; } }   /* avoid overlap with Back button */
+    @media (max-height: 520px) { .titlebar { height: 38px; } }
+
+    @media (max-width: 700px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 440px) { .cards-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
