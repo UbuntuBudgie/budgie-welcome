@@ -116,10 +116,19 @@
         "budgie-screenshot-applet"
       ],
       "repos": {
-        "jammy": [
+        "resolute": [
+          "ppa:ubuntubudgie/backports"
+        ],
+        "stonking": [
+          "ppa:ubuntubudgie/backports"
+        ],
+        "tenacious": [
           "ppa:ubuntubudgie/backports"
         ]
-      }
+      },
+      "session-type": [
+        "wayland"
+      ]
     },
     "lightpad-applet": {
       "packages": [
